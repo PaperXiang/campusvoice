@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   ParseUUIDPipe,
@@ -32,6 +33,14 @@ export class AdminFeedbackController {
   @Get(':id')
   getOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.feedbacks.getAdmin(id);
+  }
+
+  @Delete(':id')
+  remove(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Req() request: FastifyRequest,
+  ) {
+    return this.feedbacks.remove(id, request.ip);
   }
 
   @Post(':id/replies')

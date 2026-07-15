@@ -468,3 +468,41 @@ main { flex: 1; }
   .mobile-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .site-footer { display: none !important; }
 }
+/* Admin destructive actions */
+.table-actions { display: flex; align-items: center; gap: 4px; }
+.danger-zone {
+  margin-top: 22px;
+  padding: 16px;
+  border: 1px solid #f4caca;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  background: #fff8f8;
+}
+.danger-zone strong, .danger-zone span { display: block; }
+.danger-zone strong { margin-bottom: 4px; color: #b42318; }
+.danger-zone span { color: #8a5b57; font-size: 12px; line-height: 1.6; }
+.danger-delete-button {
+  flex: 0 0 auto;
+  min-height: 42px;
+  padding: 0 15px;
+  border: 1px solid #dc2626;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: #fff;
+  background: #dc2626;
+  font-weight: 750;
+  cursor: pointer;
+}
+.danger-delete-button svg { width: 17px; }
+.danger-delete-button:hover { background: #b91c1c; border-color: #b91c1c; }
+.danger-delete-button:disabled { opacity: .55; cursor: wait; }
+@media (max-width: 680px) {
+  .danger-zone { align-items: stretch; flex-direction: column; }
+  .danger-delete-button { width: 100%; }
+}

@@ -208,6 +208,48 @@ export class FeedbackService {
     return safe;
   }
 
+  async remove(id: string, ipAddress?: string) {
+    const current = await this.prisma.feedback.findUnique({
+      where: { id },
+      include: { attachments: true },
+    });
+    if (!current) throw new NotFoundException('反馈不存在');
+
+    const storageResults = await Promise.allSettled(
+      current.attachments.map((attachment) => this.storage.delete(attachment.storageKey)),
+    );
+    const storageDeleteFailures = storageResults.reduce<string[]>((failures, result, index) => {
+      if (result.status === 'rejected') failures.push(current.attachments[index].storageKey);
+      return failures;
+    }, []);
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.adminAuditLog.deleteMany({
+        where: { targetType: 'feedback', targetId: id },
+      });
+      await tx.feedback.delete({ where: { id } });
+      await tx.adminAuditLog.create({
+        data: {
+          action: 'feedback.delete',
+          targetType: 'feedback',
+          targetId: id,
+          ipAddress,
+          detail: {
+            attachmentCount: current.attachments.length,
+            storageDeleteFailures,
+          },
+        },
+      });
+    });
+
+    return {
+      id,
+      deleted: true,
+      attachmentCount: current.attachments.length,
+      storageDeleteFailures: storageDeleteFailures.length,
+    };
+  }
+
   async addReply(id: string, dto: CreateFeedbackReplyDto, ipAddress?: string) {
     const feedback = await this.prisma.feedback.findUnique({ where: { id } });
     if (!feedback) throw new NotFoundException('反馈不存在');

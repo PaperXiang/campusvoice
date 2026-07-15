@@ -120,6 +120,16 @@ export function getAdminFeedback(adminKey: string, id: string) {
   });
 }
 
+export function deleteAdminFeedback(adminKey: string, id: string) {
+  return request<{ id: string; deleted: true; attachmentCount: number; storageDeleteFailures: number }>(
+    `/admin/feedbacks/${id}`,
+    {
+      method: 'DELETE',
+      headers: adminHeaders(adminKey),
+    },
+  );
+}
+
 export function replyToFeedback(adminKey: string, id: string, content: string) {
   return request<{ id: string; content: string; actorType: string; createdAt: string }>(
     `/admin/feedbacks/${id}/replies`,

@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { Check, Close, Key, Refresh, SwitchButton, View } from '@element-plus/icons-vue';
+import { Check, Close, Delete as DeleteIcon, Key, Refresh, SwitchButton, View } from '@element-plus/icons-vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { computed, onMounted, reactive, ref } from 'vue';
-import { getAdminFeedback, listAdminFeedback, replyToFeedback, reviewFeedback, updateFeedbackStatus } from '../api';
+import { deleteAdminFeedback, getAdminFeedback, listAdminFeedback, replyToFeedback, reviewFeedback, updateFeedbackStatus } from '../api';
 import { categoryLabel, categoryOptions, formatDate, statusMeta } from '../constants';
 import type { Feedback, FeedbackCategory, FeedbackStatus } from '../types';
 
@@ -20,6 +20,7 @@ const detailVisible = ref(false);
 const actionLoading = ref(false);
 const detailLoading = ref(false);
 const replying = ref(false);
+const deletingId = ref('');
 const replyText = ref('');
 
 const pendingCount = computed(() => items.value.filter((item) => item.status === 'PENDING_REVIEW').length);
@@ -152,6 +153,36 @@ async function changeStatus(item: Feedback, toStatus: FeedbackStatus) {
   }
 }
 
+async function removeFeedback(item: Feedback) {
+  try {
+    await ElMessageBox.confirm(
+      `即将永久删除“${item.title}”。反馈内容、回复、处理记录和图片记录都会被删除，且无法恢复。`,
+      '永久删除反馈',
+      {
+        confirmButtonText: '确认永久删除',
+        cancelButtonText: '取消',
+        type: 'error',
+        distinguishCancelAndClose: true,
+      },
+    );
+    deletingId.value = item.id;
+    await deleteAdminFeedback(adminKey.value, item.id);
+    if (selected.value?.id === item.id) {
+      detailVisible.value = false;
+      selected.value = undefined;
+    }
+    if (items.value.length === 1 && page.value > 1) page.value -= 1;
+    await load();
+    ElMessage.success('反馈已永久删除');
+  } catch (error) {
+    if (error !== 'cancel' && error !== 'close' && error instanceof Error) {
+      ElMessage.error(error.message);
+    }
+  } finally {
+    deletingId.value = '';
+  }
+}
+
 function statusLabel(status: FeedbackStatus): string {
   return statusMeta[status].label;
 }
@@ -227,8 +258,18 @@ onMounted(() => {
           <el-table-column label="提交时间" width="170">
             <template #default="{ row }">{{ formatDate(row.createdAt) }}</template>
           </el-table-column>
-          <el-table-column label="操作" width="100" fixed="right">
-            <template #default="{ row }"><el-button link type="primary" @click="openDetail(row)"><View /> 查看</el-button></template>
+          <el-table-column label="操作" width="160" fixed="right">
+            <template #default="{ row }">
+              <div class="table-actions">
+                <el-button link type="primary" @click="openDetail(row)"><View /> 查看</el-button>
+                <el-button
+                  link
+                  type="danger"
+                  :loading="deletingId === row.id"
+                  @click.stop="removeFeedback(row)"
+                ><DeleteIcon /> 删除</el-button>
+              </div>
+            </template>
           </el-table-column>
         </el-table>
       </div>
@@ -319,6 +360,20 @@ onMounted(() => {
           </div>
         </template>
         <div v-else class="action-finished">该反馈当前没有可继续变更的状态</div>
+      </section>
+      <section class="danger-zone">
+        <div>
+          <strong>永久删除</strong>
+          <span>删除后无法恢复，关联回复、处理记录和图片记录也会一并移除。</span>
+        </div>
+        <button
+          class="danger-delete-button"
+          type="button"
+          :disabled="Boolean(deletingId)"
+          @click="removeFeedback(selected)"
+        >
+          <DeleteIcon /> {{ deletingId === selected.id ? '正在删除…' : '永久删除反馈' }}
+        </button>
       </section>
     </div>
   </el-drawer>
