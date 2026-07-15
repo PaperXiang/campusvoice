@@ -1,0 +1,17 @@
+{
+  "name": "campus-feedback-wall",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.14.0",
+  "scripts": {
+    "dev": "corepack pnpm --parallel --filter @feedback/api --filter @feedback/web dev",
+    "build": "corepack pnpm --filter @feedback/api build && corepack pnpm --filter @feedback/web build",
+    "lint": "corepack pnpm --filter @feedback/api lint && corepack pnpm --filter @feedback/web lint",
+    "format": "prettier --write .",
+    "db:generate": "corepack pnpm --filter @feedback/api prisma:generate",
+    "db:migrate": "corepack pnpm --filter @feedback/api prisma:migrate"
+  },
+  "devDependencies": {
+    "prettier": "^3.6.2"
+  }
+}

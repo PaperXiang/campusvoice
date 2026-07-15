@@ -1,0 +1,132 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum FeedbackCategory {
+  CANTEEN
+  DORMITORY
+  TEACHING
+  FACILITY
+  NETWORK
+  SAFETY
+  COMMUNITY
+  OTHER
+}
+
+enum FeedbackStatus {
+  PENDING_REVIEW
+  ACCEPTED
+  PROCESSING
+  RESOLVED
+  REJECTED
+  CLOSED
+}
+
+enum FeedbackVisibility {
+  PRIVATE
+  PUBLIC
+}
+
+enum AttachmentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  DELETED
+}
+
+enum HistoryActorType {
+  SUBMITTER
+  REVIEWER
+  HANDLER
+  SYSTEM
+}
+
+model Feedback {
+  id              String             @id @default(uuid()) @db.Uuid
+  claimCodeHash   String             @unique @map("claim_code_hash") @db.VarChar(64)
+  title           String             @db.VarChar(80)
+  content         String             @db.Text
+  category        FeedbackCategory
+  location        String?            @db.VarChar(100)
+  publicConsent   Boolean            @default(true) @map("public_consent")
+  visibility      FeedbackVisibility @default(PRIVATE)
+  status          FeedbackStatus     @default(PENDING_REVIEW)
+  reviewNote      String?            @map("review_note") @db.VarChar(500)
+  publicAt        DateTime?           @map("public_at") @db.Timestamptz(3)
+  resolvedAt      DateTime?           @map("resolved_at") @db.Timestamptz(3)
+  createdAt       DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+  attachments     FeedbackAttachment[]
+  statusHistories FeedbackStatusHistory[]
+  replies         FeedbackReply[]
+
+  @@index([visibility, status, publicAt])
+  @@index([category, status])
+  @@index([createdAt])
+  @@map("feedbacks")
+}
+
+model FeedbackAttachment {
+  id              String           @id @default(uuid()) @db.Uuid
+  feedbackId      String           @map("feedback_id") @db.Uuid
+  storageProvider String           @default("imghub") @map("storage_provider") @db.VarChar(30)
+  storageKey      String           @map("storage_key") @db.VarChar(500)
+  storageUrl      String           @map("storage_url") @db.Text
+  originalName    String           @map("original_name") @db.VarChar(255)
+  mimeType        String           @map("mime_type") @db.VarChar(100)
+  sizeBytes       Int              @map("size_bytes")
+  width           Int?
+  height          Int?
+  status          AttachmentStatus @default(PENDING)
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  deletedAt       DateTime?        @map("deleted_at") @db.Timestamptz(3)
+  feedback        Feedback         @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
+
+  @@index([feedbackId, status])
+  @@map("feedback_attachments")
+}
+
+model FeedbackStatusHistory {
+  id         String           @id @default(uuid()) @db.Uuid
+  feedbackId String           @map("feedback_id") @db.Uuid
+  fromStatus FeedbackStatus?  @map("from_status")
+  toStatus   FeedbackStatus   @map("to_status")
+  actorType  HistoryActorType @default(SYSTEM) @map("actor_type")
+  note       String?          @db.VarChar(500)
+  createdAt  DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  feedback   Feedback         @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
+
+  @@index([feedbackId, createdAt])
+  @@map("feedback_status_histories")
+}
+
+model FeedbackReply {
+  id         String           @id @default(uuid()) @db.Uuid
+  feedbackId String           @map("feedback_id") @db.Uuid
+  content    String           @db.VarChar(1000)
+  actorType  HistoryActorType @default(HANDLER) @map("actor_type")
+  isPublic   Boolean          @default(true) @map("is_public")
+  createdAt  DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  feedback   Feedback         @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
+
+  @@index([feedbackId, createdAt])
+  @@map("feedback_replies")
+}
+
+model AdminAuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  action     String   @db.VarChar(100)
+  targetType String   @map("target_type") @db.VarChar(50)
+  targetId   String?  @map("target_id") @db.VarChar(100)
+  detail     Json?
+  ipAddress  String?  @map("ip_address") @db.VarChar(64)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([createdAt])
+  @@map("admin_audit_logs")
+}
