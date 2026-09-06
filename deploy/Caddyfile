@@ -1,0 +1,26 @@
+# 一体镜像内置 Caddy：托管前端静态资源，/api 与 /docs 反代到同容器内的 API。
+# 站点地址由 SITE_ADDRESS 环境变量注入（compose 中默认 :80；填入真实域名可启用 Caddy 自动 HTTPS）。
+{$SITE_ADDRESS} {
+	encode zstd gzip
+
+	handle /api/* {
+		reverse_proxy 127.0.0.1:3000
+	}
+
+	handle /docs* {
+		reverse_proxy 127.0.0.1:3000
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+	}
+}

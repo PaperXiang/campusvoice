@@ -1,14 +1,14 @@
 import type { FeedbackCategory, FeedbackStatus } from './types';
 
-export const categoryOptions: Array<{ value: FeedbackCategory; label: string; icon: string }> = [
-  { value: 'CANTEEN', label: '食堂餐饮', icon: '🍜' },
-  { value: 'DORMITORY', label: '宿舍生活', icon: '🏠' },
-  { value: 'TEACHING', label: '教学课程', icon: '📚' },
-  { value: 'FACILITY', label: '校园设施', icon: '🛠️' },
-  { value: 'NETWORK', label: '网络服务', icon: '📶' },
-  { value: 'SAFETY', label: '校园安全', icon: '🛡️' },
-  { value: 'COMMUNITY', label: '社团活动', icon: '🎭' },
-  { value: 'OTHER', label: '其他建议', icon: '💬' },
+export const categoryOptions: Array<{ value: FeedbackCategory; label: string; icon: string; tone: string }> = [
+  { value: 'CANTEEN', label: '食堂餐饮', icon: '🍜', tone: 'canteen' },
+  { value: 'DORMITORY', label: '宿舍生活', icon: '🏠', tone: 'dormitory' },
+  { value: 'TEACHING', label: '教学课程', icon: '📚', tone: 'teaching' },
+  { value: 'FACILITY', label: '校园设施', icon: '🛠️', tone: 'facility' },
+  { value: 'NETWORK', label: '网络服务', icon: '📶', tone: 'network' },
+  { value: 'SAFETY', label: '校园安全', icon: '🛡️', tone: 'safety' },
+  { value: 'COMMUNITY', label: '社团活动', icon: '🎭', tone: 'community' },
+  { value: 'OTHER', label: '其他建议', icon: '💬', tone: 'other' },
 ];
 
 export const statusMeta: Record<FeedbackStatus, { label: string; type: string; tone: string }> = {
@@ -22,6 +22,10 @@ export const statusMeta: Record<FeedbackStatus, { label: string; type: string; t
 
 export function categoryLabel(value: FeedbackCategory): string {
   return categoryOptions.find((item) => item.value === value)?.label ?? value;
+}
+
+export function categoryTone(value: FeedbackCategory): string {
+  return categoryOptions.find((item) => item.value === value)?.tone ?? 'other';
 }
 
 export function formatDate(value?: string | null): string {

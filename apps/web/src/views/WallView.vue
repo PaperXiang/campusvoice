@@ -3,7 +3,7 @@ import { ArrowRight, Location, Picture } from '@element-plus/icons-vue';
 import { ElMessage } from 'element-plus';
 import { computed, onMounted, ref } from 'vue';
 import { getPublicFeedback, listPublicFeedback } from '../api';
-import { categoryLabel, categoryOptions, formatDate, statusMeta } from '../constants';
+import { categoryLabel, categoryOptions, categoryTone, formatDate, statusMeta } from '../constants';
 import type { Feedback, FeedbackCategory } from '../types';
 
 const loading = ref(true);
@@ -66,12 +66,14 @@ onMounted(load);
         </div>
       </div>
       <div class="hero-panel">
-        <div class="pulse-ring"><span>✓</span></div>
-        <strong>{{ total }}</strong>
-        <p>条公开反馈正在被看见</p>
-        <div class="mini-stats">
-          <span><b>{{ resolvedCount }}</b> 本页已解决</span>
-          <span><b>匿名</b> 公开不留姓名</span>
+        <div class="bento-main">
+          <div class="pulse-ring"><span>✓</span></div>
+          <strong>{{ total }}</strong>
+          <p>条公开反馈正在被看见</p>
+        </div>
+        <div class="bento-pair">
+          <div class="bento-cell"><b>{{ resolvedCount }}</b><span>本页已解决</span></div>
+          <div class="bento-cell"><b>匿名</b><span>公开不留姓名</span></div>
         </div>
       </div>
     </div>
@@ -110,7 +112,7 @@ onMounted(load);
       <div v-else class="feedback-grid">
         <article v-for="item in items" :key="item.id" class="feedback-card" @click="openDetail(item.id)">
           <div class="card-topline">
-            <span class="category-chip">{{ categoryLabel(item.category) }}</span>
+            <span class="category-chip" :class="categoryTone(item.category)">{{ categoryLabel(item.category) }}</span>
             <span class="status-dot" :class="statusMeta[item.status].tone">
               {{ statusMeta[item.status].label }}
             </span>
@@ -144,7 +146,7 @@ onMounted(load);
     <div v-loading="detailLoading">
       <template v-if="selected">
         <div class="detail-meta">
-          <span class="category-chip">{{ categoryLabel(selected.category) }}</span>
+          <span class="category-chip" :class="categoryTone(selected.category)">{{ categoryLabel(selected.category) }}</span>
           <span class="status-dot" :class="statusMeta[selected.status].tone">{{ statusMeta[selected.status].label }}</span>
         </div>
         <h2>{{ selected.title }}</h2>

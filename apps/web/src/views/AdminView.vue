@@ -3,7 +3,7 @@ import { Check, Close, Delete as DeleteIcon, Key, Refresh, SwitchButton, View } 
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { deleteAdminFeedback, getAdminFeedback, listAdminFeedback, replyToFeedback, reviewFeedback, updateFeedbackStatus } from '../api';
-import { categoryLabel, categoryOptions, formatDate, statusMeta } from '../constants';
+import { categoryLabel, categoryOptions, categoryTone, formatDate, statusMeta } from '../constants';
 import type { Feedback, FeedbackCategory, FeedbackStatus } from '../types';
 
 const ADMIN_KEY_STORAGE = 'feedback-admin-key-v2';
@@ -246,8 +246,8 @@ onMounted(() => {
               <div class="table-title"><strong>{{ row.title }}</strong><span>{{ row.content }}</span></div>
             </template>
           </el-table-column>
-          <el-table-column label="分类" width="120">
-            <template #default="{ row }">{{ categoryLabel(row.category) }}</template>
+          <el-table-column label="分类" width="130">
+            <template #default="{ row }"><span class="category-chip" :class="categoryTone(row.category)">{{ categoryLabel(row.category) }}</span></template>
           </el-table-column>
           <el-table-column label="状态" width="110">
             <template #default="{ row }"><span class="status-dot" :class="statusTone(row.status)">{{ statusLabel(row.status) }}</span></template>
@@ -279,7 +279,7 @@ onMounted(() => {
 
   <el-drawer v-model="detailVisible" size="min(640px, 94vw)" title="反馈详情" destroy-on-close>
     <div v-if="selected" v-loading="detailLoading" class="admin-detail">
-      <div class="detail-meta"><span class="category-chip">{{ categoryLabel(selected.category) }}</span><span class="status-dot" :class="statusMeta[selected.status].tone">{{ statusMeta[selected.status].label }}</span></div>
+      <div class="detail-meta"><span class="category-chip" :class="categoryTone(selected.category)">{{ categoryLabel(selected.category) }}</span><span class="status-dot" :class="statusMeta[selected.status].tone">{{ statusMeta[selected.status].label }}</span></div>
       <h2>{{ selected.title }}</h2>
       <p class="detail-content">{{ selected.content }}</p>
       <dl class="detail-list">

@@ -153,23 +153,25 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .platform-backdrop { position: fixed; inset: 0; z-index: 3000; padding: 20px; display: grid; place-items: center; background: rgba(4, 25, 22, .62); backdrop-filter: blur(8px); }
-.platform-card { position: relative; width: min(430px, 100%); border-radius: 25px; padding: 34px; text-align: center; color: #17211f; background: white; box-shadow: 0 30px 100px rgba(0,0,0,.28); }
-.platform-close { position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; border: 0; border-radius: 50%; display: grid; place-items: center; color: #71807c; background: #f1f5f3; }
-.platform-icon { width: 66px; height: 66px; margin: 0 auto 20px; border-radius: 20px; display: grid; place-items: center; color: white; background: #087f6b; box-shadow: 0 12px 35px rgba(8,127,107,.25); }
+.platform-card { position: relative; width: min(430px, 100%); border-radius: 25px; padding: 34px; text-align: center; color: var(--ink); background: white; box-shadow: 0 30px 100px rgba(0,0,0,.28); }
+.platform-close { position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; border: 0; border-radius: 50%; display: grid; place-items: center; color: #6d7f7a; background: #f0f6f3; }
+.platform-icon { width: 66px; height: 66px; margin: 0 auto 20px; border-radius: 20px; display: grid; place-items: center; color: white; background: var(--grad-brand); box-shadow: 0 12px 35px -10px rgba(10,165,126,.55); }
 .platform-icon svg { width: 31px; height: 31px; }
-.install-icon { color: #183a32; background: #e2f44d; }
-.platform-kicker { color: #087f6b; font-size: 11px; font-weight: 850; letter-spacing: .16em; }
+.install-icon { color: var(--accent-ink); background: var(--accent); }
+.platform-kicker { color: var(--brand); font-size: 11px; font-weight: 850; letter-spacing: .16em; }
 .platform-card h2 { margin: 9px 0 12px; font-size: 25px; letter-spacing: -.03em; }
-.platform-card p { margin: 0; color: #687572; font-size: 14px; line-height: 1.8; }
+.platform-card p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.8; }
 .platform-actions { margin-top: 26px; display: grid; grid-template-columns: 1fr 1.35fr; gap: 10px; }
-.platform-primary, .platform-secondary { min-height: 46px; border-radius: 13px; padding: 0 16px; font-weight: 800; }
-.platform-primary { border: 0; color: #0b3d35; background: #e2f44d; }
-.platform-secondary { border: 1px solid #dbe4e0; color: #5c6b67; background: white; }
-.wechat-steps { margin: 20px 0; padding: 15px; border-radius: 14px; display: grid; gap: 8px; text-align: left; color: #3e5c55; background: #eef7f4; font-size: 13px; }
+.platform-primary, .platform-secondary { min-height: 46px; border-radius: 13px; padding: 0 16px; font-weight: 800; transition: .18s ease; }
+.platform-primary { border: 0; color: var(--accent-ink); background: var(--accent); }
+.platform-primary:hover { filter: brightness(1.05); }
+.platform-secondary { border: 1px solid var(--line-strong); color: var(--muted); background: white; }
+.platform-secondary:hover { color: var(--ink); border-color: var(--brand); }
+.wechat-steps { margin: 20px 0; padding: 15px; border-radius: 14px; display: grid; gap: 8px; text-align: left; color: #3e5c55; background: #e9f9f3; font-size: 13px; }
 .wechat-card > .platform-primary { width: 100%; margin-top: 4px; }
-.wechat-corner { position: absolute; top: -58px; right: 2px; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; color: #0b3d35; background: #e2f44d; animation: corner-pulse 1.4s ease-in-out infinite; }
-.wechat-corner::after { content: ""; position: absolute; right: 13px; bottom: -15px; border: 8px solid transparent; border-top-color: #e2f44d; transform: rotate(-18deg); }
-.install-floating { position: fixed; z-index: 1000; right: max(18px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); min-height: 43px; border: 0; border-radius: 99px; padding: 0 17px; display: flex; align-items: center; gap: 7px; color: #0b3d35; background: #e2f44d; box-shadow: 0 12px 35px rgba(11,61,53,.25); font-weight: 800; }
+.wechat-corner { position: absolute; top: -58px; right: 2px; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; color: var(--accent-ink); background: var(--accent); animation: corner-pulse 1.4s ease-in-out infinite; }
+.wechat-corner::after { content: ""; position: absolute; right: 13px; bottom: -15px; border: 8px solid transparent; border-top-color: var(--accent); transform: rotate(-18deg); }
+.install-floating { position: fixed; z-index: 1000; right: max(18px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); min-height: 43px; border: 0; border-radius: 999px; padding: 0 17px; display: flex; align-items: center; gap: 7px; color: var(--accent-ink); background: var(--accent); box-shadow: 0 12px 35px -10px rgba(20, 56, 44, .45); font-weight: 800; }
 .platform-fade-enter-active, .platform-fade-leave-active { transition: opacity .22s ease; }
 .platform-fade-enter-active .platform-card, .platform-fade-leave-active .platform-card { transition: transform .28s cubic-bezier(.22,.8,.3,1), opacity .22s ease; }
 .platform-fade-enter-from, .platform-fade-leave-to { opacity: 0; }
@@ -177,11 +179,14 @@ onBeforeUnmount(() => {
 .platform-fade-leave-to .platform-card { opacity: 0; transform: translateY(8px) scale(.98); }
 .install-fab-enter-active, .install-fab-leave-active { transition: .2s ease; }
 .install-fab-enter-from, .install-fab-leave-to { opacity: 0; transform: translateY(12px); }
-@keyframes corner-pulse { 50% { transform: translateY(-5px); box-shadow: 0 0 0 8px rgba(226,244,77,.18); } }
+@keyframes corner-pulse { 50% { transform: translateY(-5px); box-shadow: 0 0 0 8px rgba(220,246,90,.2); } }
+@media (max-width: 900px), (hover: none) and (pointer: coarse) {
+  .install-floating { right: 14px; bottom: calc(88px + env(safe-area-inset-bottom)); }
+}
 @media (max-width: 680px) {
   .platform-backdrop { align-items: end; padding: 12px 12px max(12px, env(safe-area-inset-bottom)); }
   .platform-backdrop-top { align-items: center; padding-top: 85px; }
   .platform-card { padding: 30px 22px 22px; border-radius: 23px; }
-  .install-floating { right: 14px; bottom: calc(78px + env(safe-area-inset-bottom)); font-size: 12px; }
+  .install-floating { bottom: calc(88px + env(safe-area-inset-bottom)); font-size: 12px; }
 }
 </style>

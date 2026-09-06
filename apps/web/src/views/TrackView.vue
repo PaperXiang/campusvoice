@@ -4,7 +4,7 @@ import { ElMessage } from 'element-plus';
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { trackFeedback } from '../api';
-import { categoryLabel, formatDate, statusMeta } from '../constants';
+import { categoryLabel, categoryTone, formatDate, statusMeta } from '../constants';
 import type { Feedback } from '../types';
 
 const route = useRoute();
@@ -65,7 +65,7 @@ onMounted(() => {
       <article v-else class="track-card">
         <div class="track-card-head">
           <div>
-            <span class="category-chip">{{ categoryLabel(feedback.category) }}</span>
+            <span class="category-chip" :class="categoryTone(feedback.category)">{{ categoryLabel(feedback.category) }}</span>
             <h2>{{ feedback.title }}</h2>
           </div>
           <span class="status-badge-large" :class="statusMeta[feedback.status].tone">
