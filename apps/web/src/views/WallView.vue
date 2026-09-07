@@ -55,27 +55,19 @@ onMounted(load);
 
 <template>
   <section class="hero">
-    <div class="container hero-grid">
-      <div class="hero-copy">
-        <span class="eyebrow">CAMPUS VOICE · 校园之声</span>
-        <h1>你关心的校园问题，<br /><em>值得被认真回应。</em></h1>
-        <p>匿名提交建议，公开跟进进度。这里不是情绪的终点，而是改变发生的起点。</p>
-        <div class="hero-actions">
-          <RouterLink class="button primary" to="/submit">提交新反馈 <ArrowRight /></RouterLink>
-          <RouterLink class="button ghost" to="/track">查询我的反馈</RouterLink>
-        </div>
+    <div class="container hero-inner">
+      <span class="eyebrow">CAMPUS VOICE · 校园之声</span>
+      <h1>你关心的校园问题，<br /><em>值得被认真回应。</em></h1>
+      <p class="hero-lede">匿名提交建议，公开跟进进度。这里不是情绪的终点，而是改变发生的起点。</p>
+      <div class="hero-actions">
+        <RouterLink class="button primary" to="/submit">提交新反馈 <ArrowRight /></RouterLink>
+        <RouterLink class="button dark-ghost" to="/track">查询我的反馈</RouterLink>
       </div>
-      <div class="hero-panel">
-        <div class="bento-main">
-          <div class="pulse-ring"><span>✓</span></div>
-          <strong>{{ total }}</strong>
-          <p>条公开反馈正在被看见</p>
-        </div>
-        <div class="bento-pair">
-          <div class="bento-cell"><b>{{ resolvedCount }}</b><span>本页已解决</span></div>
-          <div class="bento-cell"><b>匿名</b><span>公开不留姓名</span></div>
-        </div>
-      </div>
+      <dl class="hero-stats">
+        <div><dd>{{ total }}</dd><dt>条公开反馈</dt></div>
+        <div><dd>{{ resolvedCount }}</dd><dt>本页已解决</dt></div>
+        <div><dd>匿名</dd><dt>公开不留姓名</dt></div>
+      </dl>
     </div>
   </section>
 

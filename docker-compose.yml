@@ -1,23 +1,96 @@
-services:
-  api:
-    build:
-      context: .
-      dockerfile: apps/api/Dockerfile
-    restart: unless-stopped
-    env_file: .env
-    expose:
-      - "3000"
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+# =====================================================================
+# 前后端一体镜像 · 自托管 compose（自带 PostgreSQL + Redis，HTTP :8080）
+#
+# 镜像内：Caddy 托管前端 + 反代同容器 API，启动时自动执行数据库迁移。
+#
+# 「要填的都在这里」——以下 environment 中标记 ?必填 的变量二选一：
+#   方式 A（推荐）：在本文件同目录建 .env 文件写入这些变量；
+#   方式 B：直接把 ${VAR:?提示} 改成字面量，例如 ADMIN_API_KEY: my-secret。
+#
+# 必填变量：
+#   ADMIN_API_KEY      管理后台密钥（长随机字符串）
+#   POSTGRES_PASSWORD  内置 PostgreSQL 密码（会自动拼进 DATABASE_URL）
+#   REDIS_PASSWORD     内置 Redis 密码（会自动拼进 REDIS_URL）
+#   IMGHUB_BASE_URL    图床服务地址
+#   IMGHUB_API_KEY     图床 API Token
+# =====================================================================
+name: campus-feedback-wall
 
-  web:
+services:
+  app:
     build:
       context: .
-      dockerfile: apps/web/Dockerfile
+      dockerfile: Dockerfile
       args:
+        # 前端构建时的 API 前缀；走本容器 Caddy 反代，保持同源即可
         VITE_API_BASE_URL: /api
+    image: campusvoice:latest
     restart: unless-stopped
+    init: true
     depends_on:
-      - api
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      # Caddy 站点地址；填真实域名可启用自动 HTTPS（需放行 80/443 端口）
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+      NODE_ENV: production
+      PORT: 3000
+      # 浏览器跨域来源（逗号分隔可填多个）；默认对应本机 8080 端口
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:8080}
+      ADMIN_API_KEY: ${ADMIN_API_KEY:?必填：管理后台密钥}
+      # 由下方 postgres / redis 服务自动拼接，无需手动填主机地址
+      DATABASE_URL: postgresql://feedback_app:${POSTGRES_PASSWORD:?必填：PostgreSQL 密码}@postgres:5432/feedback_wall?schema=public
+      REDIS_URL: redis://:${REDIS_PASSWORD:?必填：Redis 密码}@redis:6379/4
+      IMGHUB_BASE_URL: ${IMGHUB_BASE_URL:?必填：图床服务地址}
+      IMGHUB_UPLOAD_PATH: ${IMGHUB_UPLOAD_PATH:-/upload?serverCompress=false}
+      IMGHUB_UPLOAD_FIELD: ${IMGHUB_UPLOAD_FIELD:-file}
+      IMGHUB_API_KEY: ${IMGHUB_API_KEY:?必填：图床 API Token}
+      IMGHUB_API_KEY_HEADER: ${IMGHUB_API_KEY_HEADER:-Authorization}
+      IMGHUB_API_KEY_PREFIX: ${IMGHUB_API_KEY_PREFIX:-Bearer}
+      IMGHUB_DELETE_PATH: ${IMGHUB_DELETE_PATH:-}
     ports:
-      - "8080:80"
+      - "${HTTP_PORT:-8080}:80"
+      # SITE_ADDRESS 填了真实域名时，注释上一行并放开以下三行以启用自动 HTTPS
+      # - "80:80"
+      # - "443:443"
+      # - "443:443/udp"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: feedback_app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?必填：PostgreSQL 密码}
+      POSTGRES_DB: feedback_wall
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U feedback_app -d feedback_wall"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:?必填：Redis 密码}"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?必填：Redis 密码}
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli --no-auth-warning -a \"$$REDIS_PASSWORD\" ping | grep PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+volumes:
+  caddy_data:
+  caddy_config:
+  postgres_data:
+  redis_data:

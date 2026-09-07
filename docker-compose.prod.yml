@@ -1,43 +1,52 @@
-name: campus-feedback-wall
+# =====================================================================
+# 前后端一体镜像 · 生产部署 compose（Caddy 自动 HTTPS，外部 PostgreSQL/Redis）
+#
+# 与 docker-compose.yml 的区别：数据库与 Redis 使用外部托管实例，
+# 直接填完整连接串；SITE_ADDRESS 填真实域名后 Caddy 自动签发证书。
+#
+# 要填的变量（同目录 .env 或直接改字面量）：
+#   SITE_ADDRESS       对外域名，如 feedback.example.com
+#   CORS_ORIGIN        对外访问地址，如 https://feedback.example.com
+#   ADMIN_API_KEY      管理后台密钥
+#   DATABASE_URL       postgresql://user:pass@host:5432/db?schema=public
+#   REDIS_URL          redis://:pass@host:6379/4
+#   IMGHUB_BASE_URL    图床服务地址
+#   IMGHUB_API_KEY     图床 API Token
+# =====================================================================
+name: campus-feedback-wall-prod
 
 services:
-  api:
+  app:
     build:
       context: .
-      dockerfile: apps/api/Dockerfile
-    restart: unless-stopped
-    env_file:
-      - .env.production
-    expose:
-      - "3000"
-    networks:
-      - feedback-network
-
-  web:
-    build:
-      context: .
-      dockerfile: apps/web/Dockerfile
+      dockerfile: Dockerfile
       args:
         VITE_API_BASE_URL: /api
+    image: campusvoice:latest
     restart: unless-stopped
-    depends_on:
-      - api
+    init: true
     environment:
-      SITE_ADDRESS: ${SITE_ADDRESS}
+      SITE_ADDRESS: ${SITE_ADDRESS:?必填：对外域名，如 feedback.example.com}
+      NODE_ENV: production
+      PORT: 3000
+      CORS_ORIGIN: ${CORS_ORIGIN:?必填：对外访问地址，如 https://feedback.example.com}
+      ADMIN_API_KEY: ${ADMIN_API_KEY:?必填：管理后台密钥}
+      DATABASE_URL: ${DATABASE_URL:?必填：postgresql://user:pass@host:5432/db?schema=public}
+      REDIS_URL: ${REDIS_URL:?必填：redis://:pass@host:6379/4}
+      IMGHUB_BASE_URL: ${IMGHUB_BASE_URL:?必填：图床服务地址}
+      IMGHUB_UPLOAD_PATH: ${IMGHUB_UPLOAD_PATH:-/upload?serverCompress=false}
+      IMGHUB_UPLOAD_FIELD: ${IMGHUB_UPLOAD_FIELD:-file}
+      IMGHUB_API_KEY: ${IMGHUB_API_KEY:?必填：图床 API Token}
+      IMGHUB_API_KEY_HEADER: ${IMGHUB_API_KEY_HEADER:-Authorization}
+      IMGHUB_API_KEY_PREFIX: ${IMGHUB_API_KEY_PREFIX:-Bearer}
+      IMGHUB_DELETE_PATH: ${IMGHUB_DELETE_PATH:-}
     ports:
       - "80:80"
       - "443:443"
       - "443:443/udp"
     volumes:
-      - ./apps/web/Caddyfile.prod:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
-    networks:
-      - feedback-network
-
-networks:
-  feedback-network:
-    driver: bridge
 
 volumes:
   caddy_data:
