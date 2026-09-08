@@ -44,6 +44,22 @@ openssl rand -hex 32
 
 不要把 `.env.production` 提交到 Git。
 
+### 1Panel 数据库/Redis 容器网络
+
+`DATABASE_URL` 或 `REDIS_URL` 使用 `1Panel-postgresql-3zbE` 这类容器名时，应用容器必须加入同一个 Docker 网络。生产 Compose 默认加入 `1panel-network`。
+
+若实际网络名不同，在环境文件中设置 `DB_NETWORK`。在服务器执行以下命令获取名称：
+
+```bash
+docker inspect 1Panel-postgresql-3zbE --format '{{range $k,$v := .NetworkSettings.Networks}}{{$k}} {{end}}'
+```
+
+例如命令输出 `1panel-network` 时，无需额外设置；输出其他名称时：
+
+```dotenv
+DB_NETWORK=实际网络名
+```
+
 ## 4. 配置 Nginx
 
 将 `feedback.example.com` 替换为实际域名，并填入现有证书路径：

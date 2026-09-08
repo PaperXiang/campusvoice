@@ -4,7 +4,8 @@
 # Caddy 仅在容器内托管前端并反代 API；宿主机仅将其 HTTP 端口绑定到 127.0.0.1，
 # 由外部 Nginx 负责证书、HTTPS 与公网入口。
 #
-# PostgreSQL、Redis 使用外部托管实例，直接填完整连接串。
+# PostgreSQL、Redis 使用外部托管实例，直接填完整连接串。若使用 1Panel
+# 创建的数据库或 Redis 容器，服务名只有在其 Docker 网络内才能解析。
 #
 # 变量写法：${VAR:-默认值} = 未设置时用默认值；${VAR:?提示} = 必须提供否则报错。
 # 要填的变量（通过 --env-file .env.production 传入）：
@@ -15,6 +16,7 @@
 #   REDIS_URL         redis://:pass@host:6379/4
 #   IMGHUB_BASE_URL   图床服务地址
 #   IMGHUB_API_KEY    图床 API Token（建议放 .env.production，勿提交仓库）
+#   DB_NETWORK        1Panel 数据库/Redis 所在 Docker 网络（默认 1panel-network）
 # =====================================================================
 name: campus-feedback-wall-prod
 
@@ -47,5 +49,12 @@ services:
     ports:
       # 只允许宿主机 Nginx 访问；不要发布到公网。
       - "127.0.0.1:${HTTP_PORT:-30080}:80"
+    networks:
+      - onepanel
+
+networks:
+  onepanel:
+    external: true
+    name: ${DB_NETWORK:-1panel-network}
 
 
