@@ -4,14 +4,20 @@
 # 与 docker-compose.yml 的区别：数据库与 Redis 使用外部托管实例，
 # 直接填完整连接串；SITE_ADDRESS 填真实域名后 Caddy 自动签发证书。
 #
-# 要填的变量（同目录 .env 或直接改字面量）：
-#   SITE_ADDRESS       对外域名，如 feedback.example.com
-#   CORS_ORIGIN        对外访问地址，如 https://feedback.example.com
-#   ADMIN_API_KEY      管理后台密钥
+# 外部 DB/Redis 若也是容器（如 1Panel 安装的），本服务已加入其所在的 Docker 网络
+# （见文件末尾 networks 段 + .env 的 DB_NETWORK），即可用「容器名」当主机连，
+# 例如 REDIS_URL=redis://:pass@1Panel-redis-ZyyY:6379/4。
+#
+# 变量写法：${VAR:-默认值} = 未设置时用默认值；${VAR:?提示} = 必须提供否则报错。
+# 要填的变量（同目录 .env 或直接改下面的默认值）：
+#   SITE_ADDRESS       对外域名，如 www.cjlwall.cc（Caddy 自动签发证书）
+#   CORS_ORIGIN        对外访问地址，如 https://www.cjlwall.cc
+#   ADMIN_API_KEY      管理后台密钥（建议放 .env，勿提交进仓库）
 #   DATABASE_URL       postgresql://user:pass@host:5432/db?schema=public
-#   REDIS_URL          redis://:pass@host:6379/4
+#   REDIS_URL          redis://:pass@1Panel-redis-ZyyY:6379/4
 #   IMGHUB_BASE_URL    图床服务地址
-#   IMGHUB_API_KEY     图床 API Token
+#   IMGHUB_API_KEY     图床 API Token（建议放 .env，勿提交进仓库）
+#   DB_NETWORK         外部 DB/Redis 所在的 Docker 网络名（默认 1panel-network）
 # =====================================================================
 name: campus-feedback-wall-prod
 
@@ -26,27 +32,38 @@ services:
     restart: unless-stopped
     init: true
     environment:
-      SITE_ADDRESS: ${SITE_ADDRESS:?必填：对外域名，如 feedback.example.com}
+      SITE_ADDRESS: ${SITE_ADDRESS:-www.cjlwall.cc}
       NODE_ENV: production
       PORT: 3000
-      CORS_ORIGIN: ${CORS_ORIGIN:?必填：对外访问地址，如 https://feedback.example.com}
-      ADMIN_API_KEY: ${ADMIN_API_KEY:?必填：管理后台密钥}
+      CORS_ORIGIN: ${CORS_ORIGIN:-https://www.cjlwall.cc}
+      ADMIN_API_KEY: ${ADMIN_API_KEY:?必填：管理后台密钥，写入 .env（勿提交仓库）}
       DATABASE_URL: ${DATABASE_URL:?必填：postgresql://user:pass@host:5432/db?schema=public}
-      REDIS_URL: ${REDIS_URL:?必填：redis://:pass@host:6379/4}
-      IMGHUB_BASE_URL: ${IMGHUB_BASE_URL:?必填：图床服务地址}
+      REDIS_URL: ${REDIS_URL:?必填：redis://:pass@1Panel-redis-ZyyY:6379/4}
+      IMGHUB_BASE_URL: ${IMGHUB_BASE_URL:-https://img.paperchan.cn}
       IMGHUB_UPLOAD_PATH: ${IMGHUB_UPLOAD_PATH:-/upload?serverCompress=false}
       IMGHUB_UPLOAD_FIELD: ${IMGHUB_UPLOAD_FIELD:-file}
-      IMGHUB_API_KEY: ${IMGHUB_API_KEY:?必填：图床 API Token}
+      IMGHUB_API_KEY: ${IMGHUB_API_KEY:?必填：图床 API Token，写入 .env（勿提交仓库）}
       IMGHUB_API_KEY_HEADER: ${IMGHUB_API_KEY_HEADER:-Authorization}
       IMGHUB_API_KEY_PREFIX: ${IMGHUB_API_KEY_PREFIX:-Bearer}
       IMGHUB_DELETE_PATH: ${IMGHUB_DELETE_PATH:-}
     ports:
+      # 容器内 Caddy 直接签发 HTTPS，需宿主机 80/443 空闲（若被 1Panel OpenResty 占用会冲突）
       - "80:80"
       - "443:443"
       - "443:443/udp"
     volumes:
       - caddy_data:/data
       - caddy_config:/config
+    networks:
+      - onepanel
+
+networks:
+  # 外部 DB/Redis 所在的 Docker 网络（1Panel 默认 1panel-network）。
+  # 确认命令：docker inspect 1Panel-redis-ZyyY --format '{{range $k,$v := .NetworkSettings.Networks}}{{$k}} {{end}}'
+  # 结果不是 1panel-network 时，在 .env 里设 DB_NETWORK=实际网络名。
+  onepanel:
+    external: true
+    name: ${DB_NETWORK:-1panel-network}
 
 volumes:
   caddy_data:
